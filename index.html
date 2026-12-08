@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>電商多平台訂單 × ERP 自動對帳系統｜互動展示 Demo</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* 截圖模式隱藏非核心導覽與提示元素 */
+    body.screenshot-mode .hide-in-screenshot {
+      display: none !important;
+    }
+    body.screenshot-mode main {
+      padding-top: 1.25rem;
+      padding-bottom: 1.25rem;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- 頂部作品集導覽與行動呼籲列 -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-2 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-semibold tracking-wider hide-in-screenshot">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            LIVE INTERACTIVE DEMO｜自動化腳本與資料處理作品集
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            電商多平台訂單 × ERP 自動對帳系統｜互動展示 Demo
+          </h1>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            跨平台異質 CSV 自動清洗・多維度帳務比對・異常即時推播告警（單次執行僅需 <span class="text-emerald-400 font-semibold">0.42 秒</span>，每月節省約 <span class="text-white font-semibold">35–40 小時</span> 人工工時）
+          </p>
+        </div>
+
+        <!-- 互動控制按鈕群組 -->
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            id="btn-run-engine"
+            onclick="runReconciliationPipeline()"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+          >
+            <span>▶ 執行自動對帳引擎</span>
+          </button>
+
+          <button
+            id="btn-reset"
+            onclick="resetSimulation()"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs sm:text-sm transition cursor-pointer"
+          >
+            <span>🔄 重置狀態</span>
+          </button>
+
+          <button
+            id="btn-download-csv"
+            onclick="downloadReconciledCSV()"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm shadow-md transition cursor-pointer"
+          >
+            <span>📥 下載模擬稽核報表 (CSV)</span>
+          </button>
+
+          <button
+            onclick="toggleTelegramModal(true)"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 font-medium text-xs sm:text-sm transition cursor-pointer"
+          >
+            <span>📱 預覽 Telegram 異常告警</span>
+          </button>
+
+          <button
+            id="btn-screenshot-mode"
+            onclick="toggleScreenshotMode()"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 font-medium text-xs sm:text-sm transition cursor-pointer"
+            title="隱藏操作提示與頁尾廣告，方便截取乾淨的作品集畫面"
+          >
+            <span id="screenshot-btn-label">📸 截圖模式</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+    <!-- 頂部 4 張 KPI 效益摘要卡片 -->
+    <section aria-label="對帳效益指標" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">總核對筆數</span>
+          <span class="px-2 py-0.5 text-xs font-medium rounded-md bg-slate-100 text-slate-600">多平台聯集</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline gap-2">
+          <span id="kpi-total" class="text-2xl sm:text-3xl font-bold text-slate-900">6 筆</span>
+          <span class="text-xs text-slate-500">蝦皮、momo、官網三通路</span>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+          <span>跨 3 大通路 + 內部 ERP</span>
+          <span class="font-mono text-indigo-600 font-medium">Outer Join</span>
+        </div>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">正常相符筆數</span>
+          <span class="px-2 py-0.5 text-xs font-medium rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">綠色標記</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline gap-2">
+          <span id="kpi-matched" class="text-2xl sm:text-3xl font-bold text-emerald-600">3 筆</span>
+          <span id="kpi-matched-sub" class="text-xs text-slate-500">100% 金額與費率吻合</span>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-emerald-700 font-medium">
+          ✓ 自動歸檔至正常入帳分頁
+        </div>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">待處理異常筆數</span>
+          <span class="px-2 py-0.5 text-xs font-medium rounded-md bg-rose-50 text-rose-700 border border-rose-200">紅／黃高亮</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline gap-2">
+          <span id="kpi-anomalies" class="text-2xl sm:text-3xl font-bold text-rose-600">3 筆</span>
+          <span id="kpi-anomalies-sub" class="text-xs text-slate-500">費用異常 1 / 退貨未沖 1 / 漏建單 1</span>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-rose-700 font-medium">
+          🚨 自動標註原因並推播財務主管
+        </div>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-indigo-800 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-300">攔截潛在帳務誤差</span>
+          <span class="px-2 py-0.5 text-xs font-medium rounded-md bg-amber-400/20 text-amber-300 border border-amber-400/30">絕對差額加總</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline gap-2">
+          <span id="kpi-variance" class="text-2xl sm:text-3xl font-bold text-amber-400 font-mono">NT$ 5,190 元</span>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-white/10 text-xs text-indigo-200 flex items-center justify-between">
+          <span>60 + 990 + 4,140 元誤差</span>
+          <span class="text-emerald-300 font-semibold">首週即回本</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 互動提示橫幅 -->
+    <div class="hide-in-screenshot bg-indigo-50/90 border border-indigo-200/80 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-indigo-950">
+      <div class="flex items-center gap-2">
+        <span class="text-base">💡</span>
+        <span><strong>互動展示操作提示：</strong>點擊任意表格中的訂單列，即可同步高亮顯示「輸入端 A、輸入端 B 與輸出端」的跨系統對應紀錄，並於下方檢視欄位清洗細節。</span>
+      </div>
+      <span id="status-banner-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold text-xs shrink-0">
+        ● 目前狀態：已完成自動對帳
+      </span>
+    </div>
+
+    <!-- 核心三欄式資料管線工作區 -->
+    <section aria-label="三欄式自動對帳資料流" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+
+      <!-- 左欄 (5 cols)：雙輸入端原始混亂資料 -->
+      <div class="xl:col-span-5 flex flex-col gap-5">
+        <!-- 輸入端 A：電商平台匯出原始 CSV -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-3 bg-slate-100/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-500 text-white text-xs font-bold">輸入端 A</span>
+                <h2 class="font-bold text-slate-900 text-sm">電商平台匯出原始檔 (雜亂未清洗 CSV)</h2>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1">
+                <span>格式混亂：</span>
+                <code class="px-1 bg-amber-100 text-amber-800 rounded">SHP-</code>
+                <code class="px-1 bg-amber-100 text-amber-800 rounded">MOMO_</code>
+                <code class="px-1 bg-amber-100 text-amber-800 rounded">#</code>
+                <span>及多國日期</span>
+                <code class="px-1 bg-slate-200 text-slate-700 rounded">Dec 01, 2026</code>
+              </p>
+            </div>
+            <span class="text-xs font-mono bg-amber-100 text-amber-800 px-2 py-1 rounded-md border border-amber-200">
+              6 筆原始檔
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                  <th class="py-2 px-3 font-semibold">平台</th>
+                  <th class="py-2 px-3 font-semibold">原始訂單編號</th>
+                  <th class="py-2 px-3 font-semibold">成立時間</th>
+                  <th class="py-2 px-3 font-semibold text-right">實付 / 抽成 / 運費</th>
+                  <th class="py-2 px-3 font-semibold">狀態</th>
+                </tr>
+              </thead>
+              <tbody id="table-input-a" class="divide-y divide-slate-100">
+                <!-- 由 JS 動態渲染 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 輸入端 B：內部 ERP 銷貨明細 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-3 bg-slate-100/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-bold">輸入端 B</span>
+                <h2 class="font-bold text-slate-900 text-sm">內部 ERP 銷貨明細 (鼎新 Workflow ERP 匯出)</h2>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">純數字參考單號、未扣手續費總額，且缺漏 momo 單據 <code class="text-rose-600 font-mono">261201904</code></p>
+            </div>
+            <span class="text-xs font-mono bg-blue-100 text-blue-800 px-2 py-1 rounded-md border border-blue-200">
+              5 筆單據
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                  <th class="py-2 px-3 font-semibold">銷貨單號</th>
+                  <th class="py-2 px-3 font-semibold">外部參考單號</th>
+                  <th class="py-2 px-3 font-semibold">單據日期</th>
+                  <th class="py-2 px-3 font-semibold">通路別</th>
+                  <th class="py-2 px-3 font-semibold text-right">含稅總額</th>
+                  <th class="py-2 px-3 font-semibold">ERP狀態</th>
+                </tr>
+              </thead>
+              <tbody id="table-input-b" class="divide-y divide-slate-100">
+                <!-- 由 JS 動態渲染 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中欄 (2 cols)：Python 自動化處理引擎管線 -->
+      <div class="xl:col-span-2 flex flex-col justify-between bg-slate-900 text-white rounded-2xl border border-slate-800 p-4 shadow-md">
+        <div class="space-y-2.5">
+          <div class="text-center pb-2 border-b border-slate-800">
+            <span class="text-[10px] font-mono uppercase tracking-widest text-indigo-400">Python Pandas Engine</span>
+            <h3 class="font-bold text-sm text-white mt-0.5">自動化資料處理管線</h3>
+          </div>
+
+          <!-- 4 個處理步驟節點 -->
+          <div id="pipeline-steps" class="space-y-2">
+            <div data-step="1" class="pipeline-node p-2.5 rounded-xl bg-slate-800/90 border border-emerald-500/40 transition-all">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-emerald-400">1. 單號前綴清洗</span>
+                <span class="step-badge text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">完成</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">正規表達式去除 <code class="text-amber-300">SHP-</code>、<code class="text-amber-300">MOMO_</code>、<code class="text-amber-300">#</code></p>
+            </div>
+
+            <div class="flex justify-center text-slate-600 text-xs">↓</div>
+
+            <div data-step="2" class="pipeline-node p-2.5 rounded-xl bg-slate-800/90 border border-emerald-500/40 transition-all">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-emerald-400">2. 統一日期格式</span>
+                <span class="step-badge text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">完成</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">多國日期自動轉換為 <code class="text-indigo-300">YYYY-MM-DD</code></p>
+            </div>
+
+            <div class="flex justify-center text-slate-600 text-xs">↓</div>
+
+            <div data-step="3" class="pipeline-node p-2.5 rounded-xl bg-slate-800/90 border border-emerald-500/40 transition-all">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-emerald-400">3. 試算應收淨額</span>
+                <span class="step-badge text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">完成</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">依通路費率自動試算應收淨額與退貨狀態</p>
+            </div>
+
+            <div class="flex justify-center text-slate-600 text-xs">↓</div>
+
+            <div data-step="4" class="pipeline-node p-2.5 rounded-xl bg-slate-800/90 border border-emerald-500/40 transition-all">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-emerald-400">4. Outer Join 稽核</span>
+                <span class="step-badge text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">完成</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">跨系統多維度核對差額、漏單與未沖退貨</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模擬終端機執行日誌 -->
+        <div class="mt-3 pt-2.5 border-t border-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-mono text-slate-400">PYTHON CONSOLE LOG</span>
+            <span class="flex gap-1">
+              <span class="w-2 h-2 rounded-full bg-rose-500/70"></span>
+              <span class="w-2 h-2 rounded-full bg-amber-500/70"></span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500/70"></span>
+            </span>
+          </div>
+          <div id="terminal-log" class="bg-slate-950 rounded-lg p-2.5 font-mono text-[10px] leading-relaxed text-emerald-400 h-36 overflow-y-auto space-y-1 border border-slate-800">
+            <!-- 由 JS 填入終端機日誌 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 右欄 (5 cols)：輸出端自動稽核與異常明細表 -->
+      <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="px-4 py-3 bg-slate-100/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold">輸出端</span>
+              <h2 class="font-bold text-slate-900 text-sm">自動稽核與異常明細報表</h2>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">點擊任意列可連動檢視左右來源資料與診斷建議</p>
+          </div>
+
+          <!-- 狀態篩選標籤按鈕 -->
+          <div class="inline-flex rounded-xl bg-slate-200/80 p-1 text-xs font-semibold shrink-0">
+            <button
+              onclick="setFilter('all')"
+              id="filter-all"
+              class="filter-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer"
+            >
+              全部 (6)
+            </button>
+            <button
+              onclick="setFilter('anomaly')"
+              id="filter-anomaly"
+              class="filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              ⚠️ 僅看異常 (3)
+            </button>
+            <button
+              onclick="setFilter('matched')"
+              id="filter-matched"
+              class="filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              ✅ 正常相符 (3)
+            </button>
+          </div>
+        </div>
+
+        <!-- 輸出結果表格容器 -->
+        <div id="output-table-wrapper" class="overflow-x-auto flex-1">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <th class="py-2 px-2.5 font-semibold">標準化單號</th>
+                <th class="py-2 px-2.5 font-semibold">通路</th>
+                <th class="py-2 px-2.5 font-semibold text-right">ERP總額</th>
+                <th class="py-2 px-2.5 font-semibold text-right">試算 / 實撥</th>
+                <th class="py-2 px-2.5 font-semibold text-right">差額</th>
+                <th class="py-2 px-2.5 font-semibold">自動稽核判定</th>
+              </tr>
+            </thead>
+            <tbody id="table-output" class="divide-y divide-slate-100">
+              <!-- 由 JS 動態渲染 -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 未執行對帳時的佔位提示畫面 -->
+        <div id="output-pending-placeholder" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center bg-slate-50/50">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl mb-3">
+            ⚙️
+          </div>
+          <h3 class="font-bold text-slate-800 text-sm">等待執行自動對帳引擎</h3>
+          <p class="text-xs text-slate-500 max-w-xs mt-1 leading-relaxed">
+            左側已載入 6 筆電商原始檔與 5 筆 ERP 銷貨明細。請點擊上方「▶ 執行自動對帳引擎」觀看自動清洗與異常攔截結果。
+          </p>
+          <button
+            onclick="runReconciliationPipeline()"
+            class="mt-4 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow transition cursor-pointer"
+          >
+            ▶ 立即執行自動對帳
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 單筆稽核診斷細節檢視器 (Row Inspector) -->
+    <section id="detail-inspector" aria-label="單筆欄位轉換與稽核診斷詳情" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">單筆欄位轉換與稽核診斷詳情 (Row Inspector)</h3>
+        </div>
+        <span id="inspector-order-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+          目前檢視標準化單號：20261201002
+        </span>
+      </div>
+
+      <div id="inspector-content" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <!-- 由 JS 動態填入所選訂單之詳細比對與處理建議 -->
+      </div>
+    </section>
+
+    <!-- 底部商業價值對比與接案轉換區塊 (截圖模式時自動隱藏) -->
+    <footer class="hide-in-screenshot bg-slate-900 text-white rounded-2xl p-6 sm:p-7 border border-slate-800 shadow-lg">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-8 space-y-3">
+          <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold">
+            企業導入效益總結（Before vs. After）
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">
+            別再讓財務與行政團隊每天花 2 小時手動複製貼上 Excel
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
+              <div class="text-emerald-400 font-bold text-base">120 分鐘 → 0.42 秒</div>
+              <div class="text-xs text-slate-300 mt-1">每日跨平台對帳一鍵完成，每月省下約 35–40 小時人工工時。</div>
+            </div>
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
+              <div class="text-amber-400 font-bold text-base">100% 逐筆精準稽核</div>
+              <div class="text-xs text-slate-300 mt-1">自動抓出數十元運費誤扣、退貨未沖帳與 ERP 漏建單異常。</div>
+            </div>
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
+              <div class="text-sky-400 font-bold text-base">支援客製化規則與排程</div>
+              <div class="text-xs text-slate-300 mt-1">可依貴司使用的 ERP 格式、電商後台欄位與通知管道量身開發。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-gradient-to-br from-indigo-600 to-indigo-800 rounded-2xl p-5 border border-indigo-400/30 text-white space-y-3">
+          <h3 class="font-bold text-base">免費評估您的報表自動化需求</h3>
+          <p class="text-xs text-indigo-100 leading-relaxed">
+            歡迎在 PRO360 私訊傳送您目前的「原始匯出檔範例（敏感數字可遮蔽）」與「希望產出的最終格式」，當天為您評估可行性、工期與精準報價。
+          </p>
+          <div class="pt-1 flex flex-wrap gap-2">
+            <button
+              onclick="downloadReconciledCSV()"
+              class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-indigo-50 text-indigo-950 font-bold text-xs shadow transition cursor-pointer text-center"
+            >
+              📥 下載本範例最終稽核報表 (CSV)
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Telegram 異常告警通知預覽 Modal -->
+  <div
+    id="telegram-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4"
+    onclick="if(event.target === this) toggleTelegramModal(false)"
+  >
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <!-- Telegram 模擬標題列 -->
+      <div class="bg-[#2AABEE] text-white px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm">
+            🤖
+          </div>
+          <div>
+            <div class="font-bold text-sm">ERP 自動對帳稽核機器人</div>
+            <div class="text-[11px] text-sky-100">@AutoReconcile_Bot · 即時推播至財務主管群組</div>
+          </div>
+        </div>
+        <button
+          onclick="toggleTelegramModal(false)"
+          class="w-8 h-8 rounded-lg hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer"
+          aria-label="關閉視窗"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Telegram 訊息氣泡內容 -->
+      <div class="p-4 bg-[#E7EBF0] space-y-3 max-h-[72vh] overflow-y-auto">
+        <div id="telegram-message-box" class="bg-white rounded-2xl rounded-tl-sm p-4 shadow-sm text-xs text-slate-800 space-y-2.5 leading-relaxed border border-slate-200/60">
+          <div class="font-bold text-sm text-slate-900">📊 【每日電商與 ERP 自動對帳摘要】</div>
+          <div class="text-slate-500">執行時間：2026-12-08 09:00:02（耗時 0.42 秒）</div>
+          <hr class="border-slate-100" />
+          <div class="space-y-1">
+            <div>• 總核對訂單數：<strong>6 筆</strong></div>
+            <div>• 正常相符入帳：<span class="text-emerald-600 font-bold">3 筆</span></div>
+            <div>• 待處理異常單：<span class="text-rose-600 font-bold">3 筆</span>（誤差總額 <strong>NT$ 5,190</strong>）</div>
+          </div>
+          <hr class="border-slate-100" />
+          <div class="font-bold text-rose-700">🚨 異常明細摘要（請財務與倉管確認）：</div>
+          <div class="space-y-2 bg-rose-50/70 p-2.5 rounded-xl border border-rose-100">
+            <div>
+              <strong>1. [⚠️ 費用異常] 單號 20261201002（蝦皮購物）</strong><br />
+              <span class="text-slate-600">帳務差額：-60 元｜原因：平台多扣運費 60 元（未達免運門檻誤判），建議向平台申訴。</span>
+            </div>
+            <div>
+              <strong>2. [🚨 退貨未沖帳] 單號 20261201005（蝦皮購物）</strong><br />
+              <span class="text-slate-600">帳務差額：-990 元｜原因：買家退貨中，但 ERP 單據 SO-2612-0015 仍為已確認，需補開銷退單。</span>
+            </div>
+            <div>
+              <strong>3. [🚨 ERP 漏建單] 單號 261201904（momo購物）</strong><br />
+              <span class="text-slate-600">帳務差額：+4,140 元｜原因：平台已撥款入帳，但 ERP 查無對應銷貨單，請倉管補登。</span>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-400 pt-1">
+            📎 完整 Excel 紅綠高亮稽核報表已同步歸檔至財務共用資料夾。
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部操作列 -->
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button
+          id="btn-copy-telegram"
+          onclick="copyTelegramMessage()"
+          class="flex-1 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition cursor-pointer"
+        >
+          📋 複製通知文案
+        </button>
+        <button
+          onclick="toggleTelegramModal(false)"
+          class="py-2 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition cursor-pointer"
+        >
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示 Toast (取代 alert) -->
+  <div
+    id="toast-banner"
+    class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs font-medium flex items-center gap-2"
+  >
+    <span class="text-emerald-400">✓</span>
+    <span id="toast-text">操作完成</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. 模擬資料定義（與 Python 演示腳本 100% 一致）
+    // ==========================================
+    const ecommerceRaw = [
+      {
+        cleanId: "20261201001",
+        platform: "蝦皮購物",
+        rawOrderId: "SHP-20261201001",
+        rawDate: "2026/12/01 10:15",
+        paidAmount: 1580,
+        fee: -95,
+        shippingFee: 0,
+        payoutStatus: "已撥款",
+      },
+      {
+        cleanId: "20261201002",
+        platform: "蝦皮購物",
+        rawOrderId: "SHP-20261201002",
+        rawDate: "2026/12/01 11:42",
+        paidAmount: 2400,
+        fee: -144,
+        shippingFee: -60,
+        payoutStatus: "已撥款",
+      },
+      {
+        cleanId: "261201889",
+        platform: "momo購物",
+        rawOrderId: "MOMO_261201889",
+        rawDate: "2026-12-01",
+        paidAmount: 3200,
+        fee: -256,
+        shippingFee: 0,
+        payoutStatus: "已撥款",
+      },
+      {
+        cleanId: "10492",
+        platform: "官網商城",
+        rawOrderId: "#10492",
+        rawDate: "Dec 01, 2026",
+        paidAmount: 1850,
+        fee: -52,
+        shippingFee: 0,
+        payoutStatus: "已入帳",
+      },
+      {
+        cleanId: "20261201005",
+        platform: "蝦皮購物",
+        rawOrderId: "SHP-20261201005",
+        rawDate: "2026/12/01 16:20",
+        paidAmount: 990,
+        fee: -59,
+        shippingFee: 0,
+        payoutStatus: "買家退貨中",
+      },
+      {
+        cleanId: "261201904",
+        platform: "momo購物",
+        rawOrderId: "MOMO_261201904",
+        rawDate: "2026-12-02",
+        paidAmount: 4500,
+        fee: -360,
+        shippingFee: 0,
+        payoutStatus: "已撥款",
+      },
+    ];
+
+    const erpRaw = [
+      {
+        soId: "SO-2612-0011",
+        refOrderId: "20261201001",
+        docDate: "20261201",
+        channel: "蝦皮通路",
+        totalAmount: 1580,
+        status: "已確認",
+      },
+      {
+        soId: "SO-2612-0012",
+        refOrderId: "20261201002",
+        docDate: "20261201",
+        channel: "蝦皮通路",
+        totalAmount: 2400,
+        status: "已確認",
+      },
+      {
+        soId: "SO-2612-0013",
+        refOrderId: "261201889",
+        docDate: "20261201",
+        channel: "momo通路",
+        totalAmount: 3200,
+        status: "已確認",
+      },
+      {
+        soId: "SO-2612-0014",
+        refOrderId: "10492",
+        docDate: "20261201",
+        channel: "官網直營",
+        totalAmount: 1850,
+        status: "已確認",
+      },
+      {
+        soId: "SO-2612-0015",
+        refOrderId: "20261201005",
+        docDate: "20261201",
+        channel: "蝦皮通路",
+        totalAmount: 990,
+        status: "已確認",
+      },
+    ];
+
+    const reconciledOutput = [
+      {
+        cleanId: "20261201001",
+        channel: "蝦皮購物",
+        date: "2026-12-01",
+        erpAmount: 1580,
+        expectedNet: 1485,
+        actualPayout: 1485,
+        diff: 0,
+        statusBadge: "✅ 核對相符",
+        severity: "matched",
+        reason: "正常入帳（手續費 6% 吻合，無額外扣款）",
+      },
+      {
+        cleanId: "20261201002",
+        channel: "蝦皮購物",
+        date: "2026-12-01",
+        erpAmount: 2400,
+        expectedNet: 2256,
+        actualPayout: 2196,
+        diff: -60,
+        statusBadge: "⚠️ 費用異常",
+        severity: "warning",
+        reason: "平台多扣運費 60 元（未達免運門檻誤判），建議向平台申訴",
+      },
+      {
+        cleanId: "261201889",
+        channel: "momo購物",
+        date: "2026-12-01",
+        erpAmount: 3200,
+        expectedNet: 2944,
+        actualPayout: 2944,
+        diff: 0,
+        statusBadge: "✅ 核對相符",
+        severity: "matched",
+        reason: "正常入帳（抽成 8% 吻合，撥款金額正確）",
+      },
+      {
+        cleanId: "10492",
+        channel: "官網商城",
+        date: "2026-12-01",
+        erpAmount: 1850,
+        expectedNet: 1798,
+        actualPayout: 1798,
+        diff: 0,
+        statusBadge: "✅ 核對相符",
+        severity: "matched",
+        reason: "正常入帳（金流費 2.8% 吻合）",
+      },
+      {
+        cleanId: "20261201005",
+        channel: "蝦皮購物",
+        date: "2026-12-01",
+        erpAmount: 990,
+        expectedNet: 0,
+        actualPayout: 0,
+        diff: -990,
+        statusBadge: "🚨 退貨未沖帳",
+        severity: "danger",
+        reason: "電商顯示「買家退貨中」，但 ERP 單據仍為「已確認」，需補開銷退單",
+      },
+      {
+        cleanId: "261201904",
+        channel: "momo購物",
+        date: "2026-12-02",
+        erpAmount: 0,
+        expectedNet: 4140,
+        actualPayout: 4140,
+        diff: 4140,
+        statusBadge: "🚨 ERP 漏建單",
+        severity: "danger",
+        reason: "平台已撥款入帳，但 ERP 查無對應銷貨單，請倉管與業務補登單據",
+      },
+    ];
+
+    // ==========================================
+    // 2. 全域狀態管理
+    // ==========================================
+    let selectedOrderId = "20261201002"; // 預設聚焦第一筆異常訂單，方便客戶一眼看懂價值
+    let currentFilter = "all";
+    let isReconciled = true;
+    let isScreenshotMode = false;
+
+    function formatCurrency(num) {
+      return num.toLocaleString("zh-TW");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast-banner");
+      const text = document.getElementById("toast-text");
+      text.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2800);
+    }
+
+    // ==========================================
+    // 3. 表格渲染與跨表連動高亮
+    // ==========================================
+    function renderInputA() {
+      const tbody = document.getElementById("table-input-a");
+      tbody.innerHTML = ecommerceRaw
+        .map((row) => {
+          const isSelected = row.cleanId === selectedOrderId;
+          const rowClass = isSelected
+            ? "bg-indigo-50/90 ring-1 ring-inset ring-indigo-400"
+            : "hover:bg-slate-50";
+          const statusClass = row.payoutStatus.includes("退貨")
+            ? "bg-rose-100 text-rose-700"
+            : "bg-slate-100 text-slate-700";
+
+          return `
+            <tr onclick="selectOrder('${row.cleanId}')" class="${rowClass} cursor-pointer transition">
+              <td class="py-2.5 px-3 font-medium text-slate-800 whitespace-nowrap">${row.platform}</td>
+              <td class="py-2.5 px-3 font-mono text-amber-800 font-semibold whitespace-nowrap">${row.rawOrderId}</td>
+              <td class="py-2.5 px-3 font-mono text-slate-500 text-[11px] whitespace-nowrap">${row.rawDate}</td>
+              <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap">
+                <span class="font-semibold text-slate-800">${formatCurrency(row.paidAmount)}</span>
+                <span class="text-slate-400"> / ${row.fee} / </span>
+                <span class="${row.shippingFee < 0 ? "text-rose-600 font-bold" : "text-slate-400"}">${row.shippingFee}</span>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded text-[11px] font-medium ${statusClass}">${row.payoutStatus}</span>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderInputB() {
+      const tbody = document.getElementById("table-input-b");
+      const rowsHtml = erpRaw
+        .map((row) => {
+          const isSelected = row.refOrderId === selectedOrderId;
+          const rowClass = isSelected
+            ? "bg-indigo-50/90 ring-1 ring-inset ring-indigo-400"
+            : "hover:bg-slate-50";
+
+          return `
+            <tr onclick="selectOrder('${row.refOrderId}')" class="${rowClass} cursor-pointer transition">
+              <td class="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">${row.soId}</td>
+              <td class="py-2.5 px-3 font-mono text-blue-700 font-semibold whitespace-nowrap">${row.refOrderId}</td>
+              <td class="py-2.5 px-3 font-mono text-slate-500 whitespace-nowrap">${row.docDate}</td>
+              <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">${row.channel}</td>
+              <td class="py-2.5 px-3 text-right font-mono font-semibold text-slate-800 whitespace-nowrap">${formatCurrency(row.totalAmount)}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700">${row.status}</span>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      // 額外顯示漏建單提示列
+      const isMissingSelected = selectedOrderId === "261201904";
+      const missingRowClass = isMissingSelected
+        ? "bg-rose-100/90 ring-1 ring-inset ring-rose-400"
+        : "bg-rose-50/50 hover:bg-rose-50";
+
+      const missingRowHtml = `
+        <tr onclick="selectOrder('261201904')" class="${missingRowClass} cursor-pointer transition">
+          <td class="py-2.5 px-3 font-mono text-rose-500 italic whitespace-nowrap">(缺漏單據)</td>
+          <td class="py-2.5 px-3 font-mono text-rose-700 font-semibold whitespace-nowrap">261201904</td>
+          <td colspan="4" class="py-2.5 px-3 text-rose-600 text-[11px] font-medium">
+            ⚠️ ERP 尚未建立此筆 momo 銷貨單
+          </td>
+        </tr>
+      `;
+
+      tbody.innerHTML = rowsHtml + missingRowHtml;
+    }
+
+    function renderOutputTable() {
+      const wrapper = document.getElementById("output-table-wrapper");
+      const placeholder = document.getElementById("output-pending-placeholder");
+
+      if (!isReconciled) {
+        wrapper.classList.add("hidden");
+        placeholder.classList.remove("hidden");
+        return;
+      }
+
+      wrapper.classList.remove("hidden");
+      placeholder.classList.add("hidden");
+
+      const filtered = reconciledOutput.filter((item) => {
+        if (currentFilter === "anomaly") return item.severity !== "matched";
+        if (currentFilter === "matched") return item.severity === "matched";
+        return true;
+      });
+
+      const tbody = document.getElementById("table-output");
+      tbody.innerHTML = filtered
+        .map((row) => {
+          const isSelected = row.cleanId === selectedOrderId;
+          let badgeStyle = "bg-emerald-100 text-emerald-800 border-emerald-200";
+          let rowTint = "";
+
+          if (row.severity === "warning") {
+            badgeStyle = "bg-amber-100 text-amber-800 border-amber-300";
+            rowTint = "bg-amber-50/30";
+          } else if (row.severity === "danger") {
+            badgeStyle = "bg-rose-100 text-rose-800 border-rose-300";
+            rowTint = "bg-rose-50/30";
+          }
+
+          const selectedStyle = isSelected
+            ? "bg-indigo-50/95 ring-1 ring-inset ring-indigo-500"
+            : `${rowTint} hover:bg-slate-50`;
+
+          const diffFormatted =
+            row.diff === 0
+              ? `<span class="text-slate-400">0</span>`
+              : `<span class="font-bold ${row.diff > 0 ? "text-rose-600" : "text-amber-700"}">${row.diff > 0 ? "+" + formatCurrency(row.diff) : formatCurrency(row.diff)}</span>`;
+
+          const erpDisplay =
+            row.erpAmount === 0
+              ? `<span class="text-rose-600 italic font-medium">(無紀錄)</span>`
+              : formatCurrency(row.erpAmount);
+
+          return `
+            <tr onclick="selectOrder('${row.cleanId}')" class="${selectedStyle} cursor-pointer transition">
+              <td class="py-2.5 px-2.5 font-mono font-bold text-slate-900 whitespace-nowrap">${row.cleanId}</td>
+              <td class="py-2.5 px-2.5 text-slate-700 whitespace-nowrap">${row.channel}</td>
+              <td class="py-2.5 px-2.5 text-right font-mono whitespace-nowrap">${erpDisplay}</td>
+              <td class="py-2.5 px-2.5 text-right font-mono text-slate-600 whitespace-nowrap">
+                ${formatCurrency(row.expectedNet)} / <strong class="text-slate-900">${formatCurrency(row.actualPayout)}</strong>
+              </td>
+              <td class="py-2.5 px-2.5 text-right font-mono whitespace-nowrap">${diffFormatted}</td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap">
+                <span class="inline-block px-2 py-0.5 rounded-md border text-[11px] font-bold ${badgeStyle}">
+                  ${row.statusBadge}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderInspector() {
+      const ecom = ecommerceRaw.find((r) => r.cleanId === selectedOrderId);
+      const erp = erpRaw.find((r) => r.refOrderId === selectedOrderId);
+      const out = reconciledOutput.find((r) => r.cleanId === selectedOrderId);
+
+      document.getElementById("inspector-order-badge").textContent = `目前檢視標準化單號：${selectedOrderId}`;
+
+      const container = document.getElementById("inspector-content");
+      if (!out) return;
+
+      let statusCardBg = "bg-emerald-50/70 border-emerald-200 text-emerald-950";
+      if (out.severity === "warning") statusCardBg = "bg-amber-50/80 border-amber-200 text-amber-950";
+      if (out.severity === "danger") statusCardBg = "bg-rose-50/80 border-rose-200 text-rose-950";
+
+      container.innerHTML = `
+        <!-- 欄位清洗轉換對照 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div class="font-bold text-slate-800 flex items-center justify-between">
+            <span>1. 輸入端 A 原始資料清洗 (Before → After)</span>
+            <span class="text-[11px] font-mono text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">${ecom.platform}</span>
+          </div>
+          <div class="space-y-1 text-slate-600">
+            <div>原始訂單編號：<code class="text-amber-800 font-semibold">${ecom.rawOrderId}</code> → <code class="text-indigo-700 font-bold">${out.cleanId}</code></div>
+            <div>原始成立時間：<code class="text-slate-700">${ecom.rawDate}</code> → <code class="text-indigo-700 font-bold">${out.date}</code></div>
+            <div>買家實付 / 手續費 / 運費：<strong>${formatCurrency(ecom.paidAmount)}</strong> / ${ecom.fee} / ${ecom.shippingFee} 元</div>
+          </div>
+        </div>
+
+        <!-- ERP 跨系統關聯狀態 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div class="font-bold text-slate-800 flex items-center justify-between">
+            <span>2. 輸入端 B 內部 ERP 單據關聯</span>
+            <span class="text-[11px] font-mono text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">${erp ? erp.soId : "查無單據"}</span>
+          </div>
+          ${
+            erp
+              ? `<div class="space-y-1 text-slate-600">
+                  <div>ERP 銷貨單號：<code class="font-semibold text-slate-800">${erp.soId}</code>（通路：${erp.channel}）</div>
+                  <div>ERP 銷貨含稅總額：<strong>NT$ ${formatCurrency(erp.totalAmount)}</strong></div>
+                  <div>ERP 單據狀態：<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">${erp.status}</span></div>
+                </div>`
+              : `<div class="space-y-1 text-rose-700 font-medium">
+                  <div>⚠️ 系統比對結果：ERP 資料庫查無外部參考單號 <code>${selectedOrderId}</code>。</div>
+                  <div>電商端已顯示「${ecom.payoutStatus}」，屬於高風險漏建帳單據。</div>
+                </div>`
+          }
+        </div>
+
+        <!-- 自動稽核結論與處置建議 -->
+        <div class="p-4 rounded-xl border ${statusCardBg} space-y-2">
+          <div class="font-bold flex items-center justify-between">
+            <span>3. 自動稽核結論與財務處置建議</span>
+            <span class="font-bold">${out.statusBadge}</span>
+          </div>
+          <div class="space-y-1">
+            <div>試算應收淨額 vs. 實際撥款：<strong>${formatCurrency(out.expectedNet)}</strong> vs. <strong>${formatCurrency(out.actualPayout)}</strong>（差額：<strong>${out.diff > 0 ? "+" + formatCurrency(out.diff) : formatCurrency(out.diff)} 元</strong>）</div>
+            <div class="pt-1 leading-relaxed font-medium">
+              💡 系統建議：${out.reason}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectOrder(orderId) {
+      selectedOrderId = orderId;
+      renderInputA();
+      renderInputB();
+      renderOutputTable();
+      renderInspector();
+    }
+
+    function setFilter(filterType) {
+      currentFilter = filterType;
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+        btn.classList.add("text-slate-600");
+      });
+      const activeBtn = document.getElementById(`filter-${filterType}`);
+      activeBtn.classList.add("bg-white", "text-slate-900", "shadow-sm");
+      activeBtn.classList.remove("text-slate-600");
+
+      renderOutputTable();
+    }
+
+    // ==========================================
+    // 4. 引擎執行動畫與狀態重置
+    // ==========================================
+    function writeInitialTerminalLog() {
+      const logBox = document.getElementById("terminal-log");
+      logBox.innerHTML = `
+        <div>09:00:01 [INFO] 啟動電商與 ERP 自動對帳引擎...</div>
+        <div>09:00:01 [INFO] 讀取完成：電商平台 6 筆，ERP 銷貨單 5 筆</div>
+        <div class="text-amber-300">09:00:01 [WARN] 偵測到 3 種不同訂單前綴與混亂日期格式，執行正規化...</div>
+        <div>09:00:02 [INFO] 跨系統 Outer Join 比對完成（耗時 0.42s）</div>
+        <div class="text-rose-400 font-semibold">09:00:02 [ALERT] 攔截 3 筆帳務異常（誤差總額 NT$ 5,190）！</div>
+        <div class="text-sky-300">09:00:02 [INFO] 已發送 Telegram 告警摘要至財務主管群組。</div>
+      `;
+    }
+
+    function runReconciliationPipeline() {
+      const nodes = document.querySelectorAll(".pipeline-node");
+      const logBox = document.getElementById("terminal-log");
+      const badge = document.getElementById("status-banner-badge");
+
+      badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold text-xs shrink-0";
+      badge.textContent = "⟳ 正在執行資料清洗與多維度比對...";
+
+      // 重置節點樣式
+      nodes.forEach((node) => {
+        node.classList.remove("border-emerald-500/40", "ring-2", "ring-emerald-400");
+        node.classList.add("border-slate-700", "opacity-50");
+        const stepBadge = node.querySelector(".step-badge");
+        stepBadge.textContent = "處理中";
+        stepBadge.className = "step-badge text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300";
+      });
+
+      logBox.innerHTML = `<div>[INFO] 正在載入電商原始 CSV 與 ERP 匯出明細...</div>`;
+
+      const stepLogs = [
+        "[STEP 1] 正則表達式去除 SHP- / MOMO_ / # 前綴完成",
+        "[STEP 2] 統一轉換多平台日期為 YYYY-MM-DD 完成",
+        "[STEP 3] 依通路費率試算應收淨額與退貨狀態完成",
+        "[STEP 4] Outer Join 稽核完成！共攔截 3 筆異常（NT$ 5,190）",
+      ];
+
+      nodes.forEach((node, idx) => {
+        setTimeout(() => {
+          node.classList.remove("border-slate-700", "opacity-50");
+          node.classList.add("border-emerald-400", "ring-2", "ring-emerald-400/50");
+          const stepBadge = node.querySelector(".step-badge");
+          stepBadge.textContent = "完成";
+          stepBadge.className = "step-badge text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300";
+
+          const line = document.createElement("div");
+          line.className = idx === 3 ? "text-rose-400 font-semibold" : "text-emerald-400";
+          line.textContent = stepLogs[idx];
+          logBox.appendChild(line);
+          logBox.scrollTop = logBox.scrollHeight;
+
+          if (idx === nodes.length - 1) {
+            isReconciled = true;
+            updateKPIs(true);
+            renderOutputTable();
+            badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold text-xs shrink-0";
+            badge.textContent = "● 目前狀態：已完成自動對帳（耗時 0.42s）";
+            showToast("自動對帳完成！共攔截 3 筆帳務異常（NT$ 5,190）");
+            setTimeout(() => {
+              nodes.forEach((n) => n.classList.remove("ring-2", "ring-emerald-400/50"));
+            }, 600);
+          }
+        }, (idx + 1) * 260);
+      });
+    }
+
+    function resetSimulation() {
+      isReconciled = false;
+      updateKPIs(false);
+      renderOutputTable();
+
+      const badge = document.getElementById("status-banner-badge");
+      badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-semibold text-xs shrink-0";
+      badge.textContent = "○ 目前狀態：等待執行對帳";
+
+      document.querySelectorAll(".pipeline-node").forEach((node) => {
+        node.classList.remove("border-emerald-500/40", "border-emerald-400");
+        node.classList.add("border-slate-700");
+        const stepBadge = node.querySelector(".step-badge");
+        stepBadge.textContent = "待命";
+        stepBadge.className = "step-badge text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300";
+      });
+
+      document.getElementById("terminal-log").innerHTML = `
+        <div class="text-slate-400">[READY] 系統已重置，等待執行自動對帳指令...</div>
+      `;
+      showToast("已重置為未對帳原始狀態");
+    }
+
+    function updateKPIs(active) {
+      if (active) {
+        document.getElementById("kpi-matched").textContent = "3 筆";
+        document.getElementById("kpi-anomalies").textContent = "3 筆";
+        document.getElementById("kpi-variance").textContent = "NT$ 5,190 元";
+      } else {
+        document.getElementById("kpi-matched").textContent = "—";
+        document.getElementById("kpi-anomalies").textContent = "—";
+        document.getElementById("kpi-variance").textContent = "待計算";
+      }
+    }
+
+    // ==========================================
+    // 5. 匯出真實 UTF-8 BOM CSV 報表（Excel 開啟不亂碼）
+    // ==========================================
+    function downloadReconciledCSV() {
+      const headers = [
+        "標準化單號",
+        "來源通路",
+        "銷貨日期",
+        "ERP銷貨總額",
+        "平台試算應收淨額",
+        "實際撥款金額",
+        "帳務差額",
+        "自動稽核判定",
+        "異常原因與處理建議",
+      ];
+
+      const rows = reconciledOutput.map((r) => [
+        `"\t${r.cleanId}"`, // 避免 Excel 自動將長數字轉為科學記號
+        `"${r.channel}"`,
+        `"${r.date}"`,
+        r.erpAmount,
+        r.expectedNet,
+        r.actualPayout,
+        r.diff,
+        `"${r.statusBadge}"`,
+        `"${r.reason}"`,
+      ]);
+
+      const csvContent =
+        "\uFEFF" + // UTF-8 BOM 確保繁體中文 Excel 開啟不亂碼
+        [headers.join(","), ...rows.map((e) => e.join(","))].join("\r\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", "電商與ERP自動對帳稽核報表_Demo.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("已下載 UTF-8 BOM 稽核報表（可用 Excel 直接開啟）");
+    }
+
+    // ==========================================
+    // 6. Telegram 告警彈窗與截圖模式控制
+    // ==========================================
+    function toggleTelegramModal(show) {
+      const modal = document.getElementById("telegram-modal");
+      if (show) {
+        modal.classList.remove("hidden");
+      } else {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function copyTelegramMessage() {
+      const msgBox = document.getElementById("telegram-message-box");
+      const textToCopy = msgBox.innerText;
+
+      const textarea = document.createElement("textarea");
+      textarea.value = textToCopy;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("已複製 Telegram 異常告警通知文案！");
+      } catch (err) {
+        showToast("複製失敗，請手動選取文字複製");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function toggleScreenshotMode() {
+      isScreenshotMode = !isScreenshotMode;
+      document.body.classList.toggle("screenshot-mode", isScreenshotMode);
+      const label = document.getElementById("screenshot-btn-label");
+      label.textContent = isScreenshotMode ? "退出截圖模式" : "📸 截圖模式";
+      showToast(
+        isScreenshotMode
+          ? "已進入乾淨截圖模式（隱藏操作提示與頁尾）"
+          : "已恢復完整互動模式"
+      );
+    }
+
+    // 頁面載入初始化
+    window.addEventListener("DOMContentLoaded", () => {
+      renderInputA();
+      renderInputB();
+      renderOutputTable();
+      renderInspector();
+      writeInitialTerminalLog();
+    });
+  </script>
+</body>
+</html>
